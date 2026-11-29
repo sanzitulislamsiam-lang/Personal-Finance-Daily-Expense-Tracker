@@ -11,6 +11,7 @@ import Accounts from './pages/Accounts';
 import ExpenseLog from './pages/ExpenseLog';
 import IncomeLog from './pages/IncomeLog';
 import Categories from './pages/Categories';
+import BudgetView from './pages/BudgetView';
 import Login from './pages/Login';
 
 export default function App() {
@@ -67,6 +68,16 @@ export default function App() {
                     element={
                       <ProtectedRoute>
                         <Categories />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/budgets"
+                    element={
+                      <ProtectedRoute>
+                        <PinLock section="budgets">
+                          <BudgetView />
+                        </PinLock>
                       </ProtectedRoute>
                     }
                   />
