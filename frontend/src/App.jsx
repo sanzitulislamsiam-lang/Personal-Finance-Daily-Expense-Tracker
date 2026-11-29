@@ -10,6 +10,7 @@ import Profile from './pages/Profile';
 import Accounts from './pages/Accounts';
 import ExpenseLog from './pages/ExpenseLog';
 import IncomeLog from './pages/IncomeLog';
+import Categories from './pages/Categories';
 import Login from './pages/Login';
 
 export default function App() {
@@ -58,6 +59,14 @@ export default function App() {
                         <PinLock section="transactions">
                           <IncomeLog />
                         </PinLock>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/categories"
+                    element={
+                      <ProtectedRoute>
+                        <Categories />
                       </ProtectedRoute>
                     }
                   />

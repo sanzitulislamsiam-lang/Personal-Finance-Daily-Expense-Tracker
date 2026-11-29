@@ -19,7 +19,8 @@ import {
   ShoppingBag,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { getExpenses, createExpense, updateExpense, deleteExpense, getCategories } from '../api/transactionApi';
+import { getExpenses, createExpense, updateExpense, deleteExpense } from '../api/transactionApi';
+import { getCategories } from '../api/categoryApi';
 import { getAccounts } from '../api/accountApi';
 import { formatCurrency } from '../utils/formatCurrency';
 import TransactionForm from '../components/transactions/TransactionForm';
@@ -78,7 +79,7 @@ export default function ExpenseLog() {
         getCategories({ type: 'Expense' }),
       ]);
       setAccounts(accRes.accounts || []);
-      setCategories(catRes || []);
+      setCategories(Array.isArray(catRes) ? catRes : catRes.categories || []);
     } catch (err) {
       console.error('Failed to load initial accounts/categories:', err);
     }
@@ -408,7 +409,7 @@ export default function ExpenseLog() {
                           style={{ backgroundColor: expense.category?.color || '#EF4444' }}
                         >
                           <Tag className="w-3 h-3" />
-                          {expense.category?.name || 'General'}
+                          {expense.category?.parentCategory?.name ? `${expense.category.parentCategory.name} > ` : ''}{expense.category?.name || 'General'}
                         </span>
                       </td>
 

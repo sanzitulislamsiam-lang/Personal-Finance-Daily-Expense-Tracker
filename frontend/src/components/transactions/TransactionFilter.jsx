@@ -99,11 +99,56 @@ export default function TransactionFilter({
             className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700/80 rounded-xl text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-red-500/20"
           >
             <option value="">All Categories</option>
-            {categories.map((cat) => (
-              <option key={cat._id} value={cat._id}>
-                {cat.name}
-              </option>
-            ))}
+            {(() => {
+              const roots = categories.filter((c) => !c.parentCategory);
+              const getSubs = (parentId) =>
+                categories.filter((c) => (c.parentCategory?._id || c.parentCategory) === parentId);
+              const orphans = categories.filter(
+                (c) => c.parentCategory && !roots.some((r) => r._id === (c.parentCategory?._id || c.parentCategory))
+              );
+
+              if (roots.length === 0) {
+                return categories.map((cat) => (
+                  <option key={cat._id} value={cat._id}>
+                    {cat.name}
+                  </option>
+                ));
+              }
+
+              return (
+                <>
+                  {roots.map((root) => {
+                    const subs = getSubs(root._id);
+                    if (subs.length === 0) {
+                      return (
+                        <option key={root._id} value={root._id}>
+                          {root.name}
+                        </option>
+                      );
+                    }
+                    return (
+                      <optgroup key={root._id} label={root.name}>
+                        <option value={root._id}>{root.name} (All {root.name})</option>
+                        {subs.map((sub) => (
+                          <option key={sub._id} value={sub._id}>
+                            ↳ {sub.name}
+                          </option>
+                        ))}
+                      </optgroup>
+                    );
+                  })}
+                  {orphans.length > 0 && (
+                    <optgroup label="Other Subcategories">
+                      {orphans.map((sub) => (
+                        <option key={sub._id} value={sub._id}>
+                          ↳ {sub.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
+                </>
+              );
+            })()}
           </select>
         </div>
 

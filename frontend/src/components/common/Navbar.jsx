@@ -3,7 +3,19 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { usePrivacy } from '../../context/PrivacyContext';
-import { User, LogOut, CreditCard, Sun, Moon, Activity, Eye, EyeOff, Lock, TrendingDown, TrendingUp } from 'lucide-react';
+import {
+  User,
+  LogOut,
+  CreditCard,
+  Sun,
+  Moon,
+  Eye,
+  EyeOff,
+  Lock,
+  TrendingDown,
+  TrendingUp,
+  FolderTree,
+} from 'lucide-react';
 
 export default function Navbar() {
   const { user, logoutUser } = useAuth();
@@ -91,6 +103,18 @@ export default function Navbar() {
                 </Link>
 
                 <Link
+                  to="/categories"
+                  className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                    isActive('/categories')
+                      ? 'bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-400 shadow-sm border border-slate-200/50 dark:border-slate-600/50'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-slate-700/50'
+                  }`}
+                >
+                  <FolderTree className="w-3.5 h-3.5 text-emerald-500" />
+                  Categories
+                </Link>
+
+                <Link
                   to="/profile"
                   className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                     isActive('/profile')
@@ -116,7 +140,7 @@ export default function Navbar() {
               {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4 text-slate-700" />}
             </button>
 
-            {/* R3: show / hide balances */}
+            {/* Balance Masking Toggle */}
             {user && (
               <button
                 onClick={toggleBalances}
@@ -128,7 +152,7 @@ export default function Navbar() {
               </button>
             )}
 
-            {/* R3: lock protected sections again right now */}
+            {/* Lock now button */}
             {user && hasActiveLocks && isUnlocked && (
               <button
                 onClick={lockNow}

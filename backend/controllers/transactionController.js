@@ -2,6 +2,13 @@ const Transaction = require('../models/Transaction');
 const Account = require('../models/Account');
 const Category = require('../models/Category');
 
+// Standard populate helper for category hierarchy (parent category & subcategory)
+const categoryPopulate = {
+  path: 'category',
+  select: 'name icon color parentCategory',
+  populate: { path: 'parentCategory', select: 'name icon color' },
+};
+
 // ==========================================
 // FEATURE R4: EXPENSE LOGGING CONTROLLERS
 // ==========================================
@@ -33,9 +40,14 @@ const getExpenses = async (req, res) => {
       }
     }
 
-    // Category filter
+    // Category filter (includes subcategories if parent category selected)
     if (categoryId) {
-      query.category = categoryId;
+      const subcategories = await Category.find({ parentCategory: categoryId }).select('_id');
+      if (subcategories.length > 0) {
+        query.category = { $in: [categoryId, ...subcategories.map((s) => s._id)] };
+      } else {
+        query.category = categoryId;
+      }
     }
 
     // Account filter
@@ -51,7 +63,7 @@ const getExpenses = async (req, res) => {
     // Execute query with populated references
     const expenses = await Transaction.find(query)
       .populate('account', 'name accountType institutionName balance currency')
-      .populate('category', 'name icon color')
+      .populate(categoryPopulate)
       .sort({ date: -1, createdAt: -1 });
 
     // Aggregate statistics
@@ -63,7 +75,7 @@ const getExpenses = async (req, res) => {
     const allUserExpenses = await Transaction.find({
       user: req.user._id,
       type: 'Expense',
-    }).populate('category', 'name color');
+    }).populate(categoryPopulate);
 
     let totalExpenseAmount = 0;
     expenses.forEach((e) => {
@@ -113,7 +125,7 @@ const getExpenseById = async (req, res) => {
       type: 'Expense',
     })
       .populate('account', 'name accountType institutionName balance currency')
-      .populate('category', 'name icon color');
+      .populate(categoryPopulate);
 
     if (!expense) {
       return res.status(404).json({ message: 'Expense record not found' });
@@ -180,7 +192,7 @@ const createExpense = async (req, res) => {
 
     const populatedExpense = await Transaction.findById(expense._id)
       .populate('account', 'name accountType balance currency')
-      .populate('category', 'name icon color');
+      .populate(categoryPopulate);
 
     res.status(201).json({
       message: 'Expense logged successfully',
@@ -279,7 +291,7 @@ const updateExpense = async (req, res) => {
 
     const updated = await Transaction.findById(expense._id)
       .populate('account', 'name accountType balance currency')
-      .populate('category', 'name icon color');
+      .populate(categoryPopulate);
 
     res.json({
       message: 'Expense updated successfully',
@@ -354,9 +366,14 @@ const getIncomes = async (req, res) => {
       }
     }
 
-    // Category filter
+    // Category filter (includes subcategories if parent category selected)
     if (categoryId) {
-      query.category = categoryId;
+      const subcategories = await Category.find({ parentCategory: categoryId }).select('_id');
+      if (subcategories.length > 0) {
+        query.category = { $in: [categoryId, ...subcategories.map((s) => s._id)] };
+      } else {
+        query.category = categoryId;
+      }
     }
 
     // Account filter
@@ -371,7 +388,7 @@ const getIncomes = async (req, res) => {
 
     const incomes = await Transaction.find(query)
       .populate('account', 'name accountType institutionName balance currency')
-      .populate('category', 'name icon color')
+      .populate(categoryPopulate)
       .sort({ date: -1, createdAt: -1 });
 
     // Aggregate statistics
@@ -383,7 +400,7 @@ const getIncomes = async (req, res) => {
     const allUserIncomes = await Transaction.find({
       user: req.user._id,
       type: 'Income',
-    }).populate('category', 'name color');
+    }).populate(categoryPopulate);
 
     let totalIncomeAmount = 0;
     incomes.forEach((inc) => {
@@ -433,7 +450,7 @@ const getIncomeById = async (req, res) => {
       type: 'Income',
     })
       .populate('account', 'name accountType institutionName balance currency')
-      .populate('category', 'name icon color');
+      .populate(categoryPopulate);
 
     if (!income) {
       return res.status(404).json({ message: 'Income record not found' });
@@ -494,7 +511,7 @@ const createIncome = async (req, res) => {
 
     const populatedIncome = await Transaction.findById(income._id)
       .populate('account', 'name accountType balance currency')
-      .populate('category', 'name icon color');
+      .populate(categoryPopulate);
 
     res.status(201).json({
       message: 'Income logged and account balance updated successfully',
@@ -582,7 +599,7 @@ const updateIncome = async (req, res) => {
 
     const updated = await Transaction.findById(income._id)
       .populate('account', 'name accountType balance currency')
-      .populate('category', 'name icon color');
+      .populate(categoryPopulate);
 
     res.json({
       message: 'Income record updated successfully',

@@ -14,12 +14,11 @@ import {
   DollarSign,
   Clock,
   Sparkles,
-  ArrowUpRight,
   Briefcase,
-  Layers,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { getIncomes, createIncome, updateIncome, deleteIncome, getCategories } from '../api/transactionApi';
+import { getIncomes, createIncome, updateIncome, deleteIncome } from '../api/transactionApi';
+import { getCategories } from '../api/categoryApi';
 import { getAccounts } from '../api/accountApi';
 import { formatCurrency } from '../utils/formatCurrency';
 import TransactionForm from '../components/transactions/TransactionForm';
@@ -78,7 +77,8 @@ export default function IncomeLog() {
         getCategories({ type: 'Income' }),
       ]);
       setAccounts(accRes.accounts || []);
-      setCategories(catRes || []);
+      // categoryApi returns a flat array populated with parentCategory
+      setCategories(Array.isArray(catRes) ? catRes : catRes.categories || []);
     } catch (err) {
       console.error('Failed to load accounts/categories for income:', err);
     }
@@ -384,6 +384,7 @@ export default function IncomeLog() {
                     day: 'numeric',
                     year: 'numeric',
                   });
+                  const parentCat = income.category?.parentCategory;
 
                   return (
                     <tr
@@ -401,15 +402,20 @@ export default function IncomeLog() {
                         </div>
                       </td>
 
-                      {/* Category */}
+                      {/* Category (with subcategory breadcrumb) */}
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <span
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold text-white shadow-sm"
-                          style={{ backgroundColor: income.category?.color || '#10B981' }}
-                        >
-                          <Tag className="w-3 h-3" />
-                          {income.category?.name || 'Income'}
-                        </span>
+                        <div className="flex flex-col gap-0.5">
+                          {parentCat && (
+                            <span className="text-[10px] text-slate-400 font-medium">{parentCat.name}</span>
+                          )}
+                          <span
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold text-white shadow-sm w-fit"
+                            style={{ backgroundColor: income.category?.color || '#10B981' }}
+                          >
+                            <Tag className="w-3 h-3" />
+                            {income.category?.name || 'Income'}
+                          </span>
+                        </div>
                       </td>
 
                       {/* Destination Account */}
