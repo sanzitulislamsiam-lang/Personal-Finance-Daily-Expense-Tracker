@@ -35,7 +35,7 @@ export default function Login() {
         data = await login({ email: formData.email, password: formData.password });
       }
       loginUser(data);
-      navigate('/profile');
+      navigate('/accounts');
     } catch (err) {
       setError(err.response?.data?.message || 'Authentication failed. Please check credentials.');
     } finally {
@@ -77,7 +77,7 @@ export default function Login() {
                   value={formData.name}
                   onChange={handleChange}
                   placeholder="e.g. Sanzitul Islam Siam"
-                  className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white"
                 />
               </div>
             </div>
@@ -94,7 +94,7 @@ export default function Login() {
                 value={formData.email}
                 onChange={handleChange}
                 placeholder="user@example.com"
-                className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white"
               />
             </div>
           </div>
@@ -111,7 +111,7 @@ export default function Login() {
                 value={formData.password}
                 onChange={handleChange}
                 placeholder="••••••••"
-                className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white"
               />
             </div>
           </div>
@@ -125,7 +125,7 @@ export default function Login() {
                 name="preferredCurrency"
                 value={formData.preferredCurrency}
                 onChange={handleChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
               >
                 <option value="BDT">BDT (Bangladeshi Taka - ৳)</option>
                 <option value="USD">USD (US Dollar - $)</option>
