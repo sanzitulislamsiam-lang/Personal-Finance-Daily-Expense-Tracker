@@ -1,6 +1,9 @@
 const Transaction = require('../models/Transaction');
 const Account = require('../models/Account');
 const Category = require('../models/Category');
+const { uploadToCloudinary } = require('../config/cloudinary');
+const fs = require('fs');
+const path = require('path');
 
 // Standard populate helper for category hierarchy (parent category & subcategory)
 const categoryPopulate = {
@@ -644,6 +647,115 @@ const deleteIncome = async (req, res) => {
   }
 };
 
+// ==========================================
+// FEATURE R7: RECEIPT / INVOICE ATTACHMENTS
+// ==========================================
+
+// @desc    Upload receipt image file (Cloudinary or local static storage fallback)
+// @route   POST /api/transactions/upload-receipt
+// @access  Private
+const uploadReceipt = async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ message: 'Please select an image file to upload' });
+    }
+
+    let finalReceiptUrl = '';
+
+    // Check if Cloudinary is configured
+    const cloudinaryUrl = await uploadToCloudinary(req.file.path);
+    if (cloudinaryUrl) {
+      finalReceiptUrl = cloudinaryUrl;
+      try {
+        fs.unlinkSync(req.file.path);
+      } catch (e) {}
+    } else {
+      // Local static URL served via Express static middleware
+      const host = req.get('host');
+      const protocol = req.protocol;
+      finalReceiptUrl = `${protocol}://${host}/uploads/receipts/${req.file.filename}`;
+    }
+
+    res.json({
+      message: 'Receipt uploaded successfully',
+      receiptUrl: finalReceiptUrl,
+      fileName: req.file.originalname,
+      size: req.file.size,
+      mimeType: req.file.mimetype,
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// @desc    Attach or replace receipt proof on an existing transaction
+// @route   PUT /api/transactions/:id/receipt
+// @access  Private
+const attachReceipt = async (req, res) => {
+  try {
+    const { receiptUrl } = req.body;
+    if (!receiptUrl) {
+      return res.status(400).json({ message: 'Receipt URL is required' });
+    }
+
+    const transaction = await Transaction.findOne({ _id: req.params.id, user: req.user._id });
+    if (!transaction) {
+      return res.status(404).json({ message: 'Transaction record not found' });
+    }
+
+    transaction.receiptUrl = receiptUrl;
+    await transaction.save();
+
+    const populated = await Transaction.findById(transaction._id)
+      .populate('account', 'name accountType balance currency')
+      .populate(categoryPopulate);
+
+    res.json({
+      message: 'Receipt attachment linked to transaction successfully',
+      transaction: populated,
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// @desc    Remove attached receipt proof from transaction
+// @route   DELETE /api/transactions/:id/receipt
+// @access  Private
+const removeReceipt = async (req, res) => {
+  try {
+    const transaction = await Transaction.findOne({ _id: req.params.id, user: req.user._id });
+    if (!transaction) {
+      return res.status(404).json({ message: 'Transaction record not found' });
+    }
+
+    // If local file, attempt to clean up disk storage
+    if (transaction.receiptUrl && transaction.receiptUrl.includes('/uploads/receipts/')) {
+      try {
+        const filename = transaction.receiptUrl.split('/uploads/receipts/')[1];
+        const filePath = path.join(__dirname, '..', 'uploads', 'receipts', filename);
+        if (fs.existsSync(filePath)) {
+          fs.unlinkSync(filePath);
+        }
+      } catch (err) {}
+    }
+
+    transaction.receiptUrl = '';
+    await transaction.save();
+
+    const populated = await Transaction.findById(transaction._id)
+      .populate('account', 'name accountType balance currency')
+      .populate(categoryPopulate);
+
+    res.json({
+      message: 'Receipt attachment removed successfully',
+      transaction: populated,
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
 module.exports = {
   // R4
   getExpenses,
@@ -657,4 +769,8 @@ module.exports = {
   createIncome,
   updateIncome,
   deleteIncome,
+  // R7
+  uploadReceipt,
+  attachReceipt,
+  removeReceipt,
 };

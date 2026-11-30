@@ -13,9 +13,14 @@ const {
   createIncome,
   updateIncome,
   deleteIncome,
+  // R7: Receipt / Invoice Attachment
+  uploadReceipt,
+  attachReceipt,
+  removeReceipt,
 } = require('../controllers/transactionController');
 const { protect } = require('../middleware/authMiddleware');
 const { requirePinUnlock } = require('../middleware/pinMiddleware');
+const { uploadReceiptFile } = require('../middleware/uploadMiddleware');
 
 router.use(protect);
 router.use(requirePinUnlock('transactions')); // R3 PIN lock (only blocks if user locked "transactions")
@@ -43,5 +48,14 @@ router.route('/incomes/:id')
   .get(getIncomeById)
   .put(updateIncome)
   .delete(deleteIncome);
+
+// ==========================================
+// FEATURE R7: RECEIPT ATTACHMENT ROUTES
+// ==========================================
+router.post('/upload-receipt', uploadReceiptFile, uploadReceipt);
+
+router.route('/:id/receipt')
+  .put(attachReceipt)
+  .delete(removeReceipt);
 
 module.exports = router;

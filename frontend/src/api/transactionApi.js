@@ -69,6 +69,35 @@ export const deleteIncome = async (id) => {
 };
 
 // ==========================================
+// FEATURE R7: RECEIPT / INVOICE ATTACHMENTS
+// ==========================================
+
+// Upload receipt image file
+export const uploadReceipt = async (file) => {
+  const formData = new FormData();
+  formData.append('receipt', file);
+
+  const { data } = await API.post('/transactions/upload-receipt', formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data',
+    },
+  });
+  return data;
+};
+
+// Attach receipt URL to existing transaction
+export const attachReceipt = async (transactionId, receiptUrl) => {
+  const { data } = await API.put(`/transactions/${transactionId}/receipt`, { receiptUrl });
+  return data;
+};
+
+// Remove attached receipt from transaction
+export const removeReceipt = async (transactionId) => {
+  const { data } = await API.delete(`/transactions/${transactionId}/receipt`);
+  return data;
+};
+
+// ==========================================
 // CATEGORY HELPERS
 // ==========================================
 export const getCategories = async (params = {}) => {

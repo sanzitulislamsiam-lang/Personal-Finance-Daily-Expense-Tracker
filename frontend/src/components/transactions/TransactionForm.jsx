@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   X,
   AlertCircle,
@@ -9,8 +9,13 @@ import {
   CheckCircle2,
   TrendingUp,
   TrendingDown,
+  Paperclip,
+  UploadCloud,
+  Image,
+  Trash2,
 } from 'lucide-react';
 import { formatCurrency } from '../../utils/formatCurrency';
+import { uploadReceipt } from '../../api/transactionApi';
 
 export default function TransactionForm({
   isOpen,
@@ -26,6 +31,7 @@ export default function TransactionForm({
 }) {
   const activeRecord = editingTransaction || editingExpense;
   const isIncome = type === 'Income';
+  const fileInputRef = useRef(null);
 
   const getTodayDate = () => new Date().toISOString().split('T')[0];
   const getCurrentTime = () => {
@@ -41,9 +47,13 @@ export default function TransactionForm({
     time: getCurrentTime(),
     note: '',
     tags: '',
+    receiptUrl: '',
   };
 
   const [formData, setFormData] = useState(initialForm);
+  const [receiptFile, setReceiptFile] = useState(null);
+  const [receiptPreview, setReceiptPreview] = useState('');
+  const [uploadingReceipt, setUploadingReceipt] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -56,14 +66,18 @@ export default function TransactionForm({
         time: activeRecord.time || getCurrentTime(),
         note: activeRecord.note || '',
         tags: Array.isArray(activeRecord.tags) ? activeRecord.tags.join(', ') : '',
+        receiptUrl: activeRecord.receiptUrl || '',
       });
+      setReceiptPreview(activeRecord.receiptUrl || '');
     } else {
       setFormData({
         ...initialForm,
         accountId: accounts.length > 0 ? accounts[0]._id : '',
         categoryId: categories.length > 0 ? categories[0]._id : '',
       });
+      setReceiptPreview('');
     }
+    setReceiptFile(null);
     setError('');
   }, [activeRecord, isOpen, accounts, categories]);
 
@@ -77,7 +91,38 @@ export default function TransactionForm({
     selectedAccount.accountType !== 'Credit Card' &&
     enteredAmount > (selectedAccount.balance + (activeRecord ? activeRecord.amount : 0));
 
-  const handleSubmit = (e) => {
+  // Handle local file selection for receipt
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      setError('Only image files (JPG, PNG, WEBP) are supported for receipt attachments.');
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setError('Receipt image size exceeds 5MB limit.');
+      return;
+    }
+
+    setReceiptFile(file);
+    const objectUrl = URL.createObjectURL(file);
+    setReceiptPreview(objectUrl);
+    setError('');
+  };
+
+  // Remove attached receipt
+  const handleRemoveReceipt = () => {
+    setReceiptFile(null);
+    setReceiptPreview('');
+    setFormData((prev) => ({ ...prev, receiptUrl: '' }));
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
 
@@ -101,6 +146,33 @@ export default function TransactionForm({
       return;
     }
 
+    let finalReceiptUrl = formData.receiptUrl || '';
+
+    // If a new receipt file was selected, upload it first
+    if (receiptFile) {
+      try {
+        setUploadingReceipt(true);
+        const res = await uploadReceipt(receiptFile);
+        finalReceiptUrl = res.receiptUrl || '';
+      } catch (err) {
+        // Fallback: If network upload fails, read as base64 Data URI so proof is never lost
+        try {
+          finalReceiptUrl = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = reject;
+            reader.readAsDataURL(receiptFile);
+          });
+        } catch (readErr) {
+          setError(err.response?.data?.message || 'Failed to upload receipt attachment.');
+          setUploadingReceipt(false);
+          return;
+        }
+      } finally {
+        setUploadingReceipt(false);
+      }
+    }
+
     const payload = {
       amount: enteredAmount,
       accountId: formData.accountId,
@@ -108,6 +180,7 @@ export default function TransactionForm({
       date: formData.date,
       time: formData.time,
       note: formData.note,
+      receiptUrl: finalReceiptUrl,
       tags: formData.tags
         ? formData.tags.split(',').map((t) => t.trim()).filter(Boolean)
         : [],
@@ -117,8 +190,8 @@ export default function TransactionForm({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in">
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden transition-all">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in overflow-y-auto">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden transition-all my-8">
         {/* Header */}
         <div className="px-6 py-5 border-b border-slate-100 dark:border-slate-800/80 flex justify-between items-center bg-slate-50/50 dark:bg-slate-800/30">
           <div>
@@ -136,10 +209,10 @@ export default function TransactionForm({
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               {activeRecord
-                ? `Update ${isIncome ? 'income' : 'expense'} details and balance reconciliation`
+                ? `Update ${isIncome ? 'income' : 'expense'} details, receipt proofs and balance reconciliation`
                 : isIncome
                 ? 'Record incoming funds and automatically credit aggregate account balance'
-                : 'Record outgoing payment and automatically deduct account balance'}
+                : 'Record outgoing payment, attach receipt proof, and deduct balance'}
             </p>
           </div>
           <button
@@ -159,7 +232,7 @@ export default function TransactionForm({
         )}
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+        <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
           {/* Amount Field */}
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
@@ -225,7 +298,7 @@ export default function TransactionForm({
             </div>
           </div>
 
-          {/* Category Selection */}
+          {/* Category Selection (Preserving Hierarchical subcategories from Siam) */}
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
               {isIncome ? 'Income Source / Category' : 'Expense Category'}{' '}
@@ -262,39 +335,31 @@ export default function TransactionForm({
                     ));
                   }
 
-                  return (
-                    <>
-                      {roots.map((root) => {
-                        const subs = getSubs(root._id);
-                        if (subs.length === 0) {
-                          return (
-                            <option key={root._id} value={root._id}>
-                              {root.name}
-                            </option>
-                          );
-                        }
-                        return (
-                          <optgroup key={root._id} label={root.name}>
-                            <option value={root._id}>{root.name} (General)</option>
-                            {subs.map((sub) => (
-                              <option key={sub._id} value={sub._id}>
-                                ↳ {sub.name}
-                              </option>
-                            ))}
-                          </optgroup>
-                        );
-                      })}
-                      {orphans.length > 0 && (
-                        <optgroup label="Other Subcategories">
-                          {orphans.map((sub) => (
-                            <option key={sub._id} value={sub._id}>
-                              ↳ {sub.name}
-                            </option>
-                          ))}
-                        </optgroup>
-                      )}
-                    </>
-                  );
+                  const options = [];
+                  roots.forEach((parent) => {
+                    options.push(
+                      <option key={parent._id} value={parent._id} className="font-semibold">
+                        {parent.name}
+                      </option>
+                    );
+                    getSubs(parent._id).forEach((sub) => {
+                      options.push(
+                        <option key={sub._id} value={sub._id}>
+                          &nbsp;&nbsp;&nbsp;↳ {sub.name}
+                        </option>
+                      );
+                    });
+                  });
+
+                  orphans.forEach((orphan) => {
+                    options.push(
+                      <option key={orphan._id} value={orphan._id}>
+                        {orphan.name}
+                      </option>
+                    );
+                  });
+
+                  return options;
                 })()}
               </select>
             </div>
@@ -338,6 +403,72 @@ export default function TransactionForm({
             </div>
           </div>
 
+          {/* Feature R7: Receipt / Invoice Attachment Section */}
+          <div className="p-3.5 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-200/80 dark:border-slate-700/70 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                <Paperclip className="w-3.5 h-3.5 text-indigo-500" />
+                Receipt Proof / Invoice Attachment (R7)
+              </label>
+              {receiptPreview && (
+                <button
+                  type="button"
+                  onClick={handleRemoveReceipt}
+                  className="text-[11px] text-rose-500 hover:text-rose-600 font-semibold flex items-center gap-1"
+                >
+                  <Trash2 className="w-3 h-3" />
+                  Remove
+                </button>
+              )}
+            </div>
+
+            {receiptPreview ? (
+              <div className="flex items-center gap-3 p-2 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700">
+                <img
+                  src={receiptPreview}
+                  alt="Receipt Preview"
+                  className="w-16 h-16 object-cover rounded-lg border border-slate-200 dark:border-slate-700 shrink-0"
+                />
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">
+                    {receiptFile ? receiptFile.name : 'Attached Receipt Proof'}
+                  </p>
+                  <p className="text-[10px] text-slate-400 mt-0.5">
+                    {receiptFile
+                      ? `${(receiptFile.size / 1024).toFixed(1)} KB • Ready to save`
+                      : 'Existing attachment'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="text-xs px-2.5 py-1 text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 rounded-lg font-semibold hover:bg-indigo-100 dark:hover:bg-indigo-900/40 transition-colors"
+                >
+                  Change
+                </button>
+              </div>
+            ) : (
+              <div
+                onClick={() => fileInputRef.current?.click()}
+                className="cursor-pointer border-2 border-dashed border-slate-200 dark:border-slate-700 hover:border-indigo-400 dark:hover:border-indigo-500 rounded-xl p-3 text-center transition-all bg-white/60 dark:bg-slate-800/30 group"
+              >
+                <div className="flex items-center justify-center gap-2 text-slate-500 dark:text-slate-400 group-hover:text-indigo-500">
+                  <UploadCloud className="w-5 h-5" />
+                  <span className="text-xs font-semibold">Click to upload receipt image</span>
+                </div>
+                <p className="text-[10px] text-slate-400 mt-0.5">Supports JPG, PNG, WEBP (Max 5MB)</p>
+              </div>
+            )}
+
+            <input
+              type="file"
+              ref={fileInputRef}
+              onChange={handleFileChange}
+              accept="image/jpeg,image/png,image/webp,image/jpg"
+              className="hidden"
+            />
+          </div>
+
           {/* Note / Description */}
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
@@ -349,7 +480,7 @@ export default function TransactionForm({
                 onChange={(e) => setFormData({ ...formData, note: e.target.value })}
                 placeholder={
                   isIncome
-                    ? 'e.g., Monthly salary payment, Upwork client payout, Birthday gift'
+                    ? 'e.g., Monthly salary payment, Upwork payout, Birthday gift'
                     : 'What was this expense for? (e.g. Lunch with team, Groceries)'
                 }
                 rows={2}
@@ -367,22 +498,22 @@ export default function TransactionForm({
             <button
               type="button"
               onClick={onClose}
-              disabled={submitting}
+              disabled={submitting || uploadingReceipt}
               className="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || uploadingReceipt}
               className={`px-5 py-2 text-xs font-bold text-white rounded-xl shadow-lg flex items-center gap-1.5 transition-all transform active:scale-95 disabled:opacity-50 ${
                 isIncome
                   ? 'bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 shadow-emerald-500/25'
                   : 'bg-gradient-to-r from-red-600 via-rose-600 to-red-500 hover:from-red-500 hover:to-rose-500 shadow-red-500/25'
               }`}
             >
-              {submitting ? (
-                <span>Saving...</span>
+              {submitting || uploadingReceipt ? (
+                <span>{uploadingReceipt ? 'Uploading receipt...' : 'Saving...'}</span>
               ) : (
                 <>
                   <CheckCircle2 className="w-4 h-4" />

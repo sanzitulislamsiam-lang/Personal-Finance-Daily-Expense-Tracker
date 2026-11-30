@@ -17,14 +17,16 @@ import {
   Clock,
   Sparkles,
   ShoppingBag,
+  Paperclip,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { getExpenses, createExpense, updateExpense, deleteExpense } from '../api/transactionApi';
+import { getExpenses, createExpense, updateExpense, deleteExpense, removeReceipt } from '../api/transactionApi';
 import { getCategories } from '../api/categoryApi';
 import { getAccounts } from '../api/accountApi';
 import { formatCurrency } from '../utils/formatCurrency';
 import TransactionForm from '../components/transactions/TransactionForm';
 import TransactionFilter from '../components/transactions/TransactionFilter';
+import ReceiptViewer from '../components/transactions/ReceiptViewer';
 
 export default function ExpenseLog() {
   const { user } = useAuth();
@@ -60,6 +62,9 @@ export default function ExpenseLog() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+
+  // Feature R7: Receipt Viewer Modal State
+  const [viewingReceipt, setViewingReceipt] = useState(null);
 
   // Delete Confirmation Modal
   const [deletingExpense, setDeletingExpense] = useState(null);
@@ -171,6 +176,24 @@ export default function ExpenseLog() {
     }
   };
 
+  // Feature R7: Delete Receipt Proof
+  const handleDeleteReceipt = async (transactionId) => {
+    try {
+      await removeReceipt(transactionId);
+      setNotification({
+        type: 'success',
+        message: 'Receipt attachment proof removed successfully.',
+      });
+      setViewingReceipt(null);
+      fetchExpenseData();
+    } catch (err) {
+      setNotification({
+        type: 'error',
+        message: err.response?.data?.message || 'Failed to remove receipt attachment.',
+      });
+    }
+  };
+
   const handleResetFilters = () => {
     setFilters(initialFilters);
   };
@@ -189,7 +212,7 @@ export default function ExpenseLog() {
                 Daily Expense Tracker
               </h1>
               <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                Feature R4 • Record, monitor, and categorize your everyday spending
+                Feature R4 & R7 • Record spending, attach receipt proofs, and manage categories
               </p>
             </div>
           </div>
@@ -372,7 +395,7 @@ export default function ExpenseLog() {
                   <th className="px-6 py-3.5">Date & Time</th>
                   <th className="px-6 py-3.5">Category</th>
                   <th className="px-6 py-3.5">Account / Paid Via</th>
-                  <th className="px-6 py-3.5">Notes</th>
+                  <th className="px-6 py-3.5">Notes & Receipt Proof</th>
                   <th className="px-6 py-3.5 text-right">Amount</th>
                   <th className="px-6 py-3.5 text-center">Actions</th>
                 </tr>
@@ -428,11 +451,26 @@ export default function ExpenseLog() {
                         </div>
                       </td>
 
-                      {/* Notes / Description */}
+                      {/* Notes & Receipt Proof (R7) */}
                       <td className="px-6 py-4 max-w-xs">
                         <div className="text-slate-700 dark:text-slate-300 truncate">
                           {expense.note || <span className="text-slate-400 italic">No notes</span>}
                         </div>
+
+                        {/* Feature R7: Interactive Receipt Proof Button */}
+                        {expense.receiptUrl && (
+                          <div className="mt-1.5">
+                            <button
+                              type="button"
+                              onClick={() => setViewingReceipt(expense)}
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200/60 dark:border-indigo-800/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 transition-all shadow-xs group"
+                            >
+                              <Paperclip className="w-3 h-3 group-hover:scale-110 transition-transform" />
+                              <span>View Receipt Proof</span>
+                            </button>
+                          </div>
+                        )}
+
                         {expense.tags && expense.tags.length > 0 && (
                           <div className="flex items-center gap-1 mt-1 flex-wrap">
                             {expense.tags.map((t, i) => (
@@ -498,6 +536,15 @@ export default function ExpenseLog() {
         categories={categories}
         preferredCurrency={user?.preferredCurrency}
         submitting={submitting}
+      />
+
+      {/* Feature R7: Full Receipt Viewer Modal */}
+      <ReceiptViewer
+        isOpen={Boolean(viewingReceipt)}
+        onClose={() => setViewingReceipt(null)}
+        transaction={viewingReceipt}
+        onDeleteReceipt={handleDeleteReceipt}
+        preferredCurrency={user?.preferredCurrency}
       />
 
       {/* Delete Confirmation Modal */}

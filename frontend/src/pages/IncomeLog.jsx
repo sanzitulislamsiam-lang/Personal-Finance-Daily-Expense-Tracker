@@ -14,15 +14,19 @@ import {
   DollarSign,
   Clock,
   Sparkles,
+  ArrowUpRight,
   Briefcase,
+  Layers,
+  Paperclip,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { getIncomes, createIncome, updateIncome, deleteIncome } from '../api/transactionApi';
+import { getIncomes, createIncome, updateIncome, deleteIncome, removeReceipt } from '../api/transactionApi';
 import { getCategories } from '../api/categoryApi';
 import { getAccounts } from '../api/accountApi';
 import { formatCurrency } from '../utils/formatCurrency';
 import TransactionForm from '../components/transactions/TransactionForm';
 import TransactionFilter from '../components/transactions/TransactionFilter';
+import ReceiptViewer from '../components/transactions/ReceiptViewer';
 
 export default function IncomeLog() {
   const { user } = useAuth();
@@ -58,6 +62,9 @@ export default function IncomeLog() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingIncome, setEditingIncome] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+
+  // Feature R7: Receipt Viewer Modal State
+  const [viewingReceipt, setViewingReceipt] = useState(null);
 
   // Delete Confirmation Modal
   const [deletingIncome, setDeletingIncome] = useState(null);
@@ -170,6 +177,24 @@ export default function IncomeLog() {
     }
   };
 
+  // Feature R7: Delete Receipt Proof
+  const handleDeleteReceipt = async (transactionId) => {
+    try {
+      await removeReceipt(transactionId);
+      setNotification({
+        type: 'success',
+        message: 'Receipt attachment proof removed successfully.',
+      });
+      setViewingReceipt(null);
+      fetchIncomeData();
+    } catch (err) {
+      setNotification({
+        type: 'error',
+        message: err.response?.data?.message || 'Failed to remove receipt attachment.',
+      });
+    }
+  };
+
   const handleResetFilters = () => {
     setFilters(initialFilters);
   };
@@ -188,7 +213,7 @@ export default function IncomeLog() {
                 Income & Inflow Tracker
               </h1>
               <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                Feature R5 • Record earnings, track revenue sources, and auto-credit account balances
+                Feature R5 & R7 • Record earnings, attach deposit proofs, and auto-credit account balances
               </p>
             </div>
           </div>
@@ -371,7 +396,7 @@ export default function IncomeLog() {
                   <th className="px-6 py-3.5">Date & Time</th>
                   <th className="px-6 py-3.5">Source / Category</th>
                   <th className="px-6 py-3.5">Deposited To Account</th>
-                  <th className="px-6 py-3.5">Reference Notes</th>
+                  <th className="px-6 py-3.5">Reference & Proof</th>
                   <th className="px-6 py-3.5 text-right">Amount</th>
                   <th className="px-6 py-3.5 text-center">Actions</th>
                 </tr>
@@ -384,7 +409,6 @@ export default function IncomeLog() {
                     day: 'numeric',
                     year: 'numeric',
                   });
-                  const parentCat = income.category?.parentCategory;
 
                   return (
                     <tr
@@ -402,11 +426,13 @@ export default function IncomeLog() {
                         </div>
                       </td>
 
-                      {/* Category (with subcategory breadcrumb) */}
+                      {/* Category */}
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex flex-col gap-0.5">
-                          {parentCat && (
-                            <span className="text-[10px] text-slate-400 font-medium">{parentCat.name}</span>
+                          {income.category?.parentCategory && (
+                            <span className="text-[10px] text-slate-400 font-normal">
+                              {income.category.parentCategory.name} →
+                            </span>
                           )}
                           <span
                             className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold text-white shadow-sm w-fit"
@@ -433,11 +459,26 @@ export default function IncomeLog() {
                         </div>
                       </td>
 
-                      {/* Notes / Reference */}
+                      {/* Notes & Receipt Proof (R7) */}
                       <td className="px-6 py-4 max-w-xs">
                         <div className="text-slate-700 dark:text-slate-300 truncate">
                           {income.note || <span className="text-slate-400 italic">No notes</span>}
                         </div>
+
+                        {/* Feature R7: Interactive Receipt Proof Button */}
+                        {income.receiptUrl && (
+                          <div className="mt-1.5">
+                            <button
+                              type="button"
+                              onClick={() => setViewingReceipt(income)}
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200/60 dark:border-indigo-800/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 transition-all shadow-xs group"
+                            >
+                              <Paperclip className="w-3 h-3 group-hover:scale-110 transition-transform" />
+                              <span>View Deposit Proof</span>
+                            </button>
+                          </div>
+                        )}
+
                         {income.tags && income.tags.length > 0 && (
                           <div className="flex items-center gap-1 mt-1 flex-wrap">
                             {income.tags.map((t, i) => (
@@ -504,6 +545,15 @@ export default function IncomeLog() {
         categories={categories}
         preferredCurrency={user?.preferredCurrency}
         submitting={submitting}
+      />
+
+      {/* Feature R7: Full Receipt / Deposit Proof Viewer Modal */}
+      <ReceiptViewer
+        isOpen={Boolean(viewingReceipt)}
+        onClose={() => setViewingReceipt(null)}
+        transaction={viewingReceipt}
+        onDeleteReceipt={handleDeleteReceipt}
+        preferredCurrency={user?.preferredCurrency}
       />
 
       {/* Delete Confirmation Modal */}
