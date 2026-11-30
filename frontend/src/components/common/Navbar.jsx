@@ -16,6 +16,7 @@ import {
   TrendingUp,
   FolderTree,
   Target,
+  Repeat,
 } from 'lucide-react';
 
 export default function Navbar() {
@@ -125,6 +126,18 @@ export default function Navbar() {
                 >
                   <Target className="w-3.5 h-3.5 text-indigo-500" />
                   Budgets
+                </Link>
+
+                <Link
+                  to="/recurring"
+                  className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                    isActive('/recurring')
+                      ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-sm border border-slate-200/50 dark:border-slate-600/50'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-slate-700/50'
+                  }`}
+                >
+                  <Repeat className="w-3.5 h-3.5 text-indigo-500" />
+                  Recurring
                 </Link>
 
                 <Link
