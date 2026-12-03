@@ -13,6 +13,7 @@ import IncomeLog from './pages/IncomeLog';
 import Categories from './pages/Categories';
 import BudgetView from './pages/BudgetView';
 import RecurringTransactions from './pages/RecurringTransactions';
+import Forecast from './pages/Forecast';
 import Login from './pages/Login';
 
 export default function App() {
@@ -88,6 +89,16 @@ export default function App() {
                       <ProtectedRoute>
                         <PinLock section="transactions">
                           <RecurringTransactions />
+                        </PinLock>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/forecast"
+                    element={
+                      <ProtectedRoute>
+                        <PinLock section="analytics">
+                          <Forecast />
                         </PinLock>
                       </ProtectedRoute>
                     }

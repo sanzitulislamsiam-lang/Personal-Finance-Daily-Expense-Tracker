@@ -17,6 +17,7 @@ import {
   FolderTree,
   Target,
   Repeat,
+  LineChart,
 } from 'lucide-react';
 
 export default function Navbar() {
@@ -138,6 +139,18 @@ export default function Navbar() {
                 >
                   <Repeat className="w-3.5 h-3.5 text-indigo-500" />
                   Recurring
+                </Link>
+
+                <Link
+                  to="/forecast"
+                  className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                    isActive('/forecast')
+                      ? 'bg-white dark:bg-slate-700 text-violet-600 dark:text-violet-400 shadow-sm border border-slate-200/50 dark:border-slate-600/50'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-slate-700/50'
+                  }`}
+                >
+                  <LineChart className="w-3.5 h-3.5 text-violet-500" />
+                  Forecast
                 </Link>
 
                 <Link
