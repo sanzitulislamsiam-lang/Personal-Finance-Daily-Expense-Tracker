@@ -4,6 +4,7 @@ const Category = require('../models/Category');
 const { uploadToCloudinary } = require('../config/cloudinary');
 const fs = require('fs');
 const path = require('path');
+const { getBudgetAlertsForUser } = require('./budgetController');
 
 // Standard populate helper for category hierarchy (parent category & subcategory)
 const categoryPopulate = {
@@ -11,6 +12,22 @@ const categoryPopulate = {
   select: 'name icon color parentCategory',
   populate: { path: 'parentCategory', select: 'name icon color' },
 };
+
+
+async function checkExpenseBudgetAlert(userId, expenseDoc) {
+  try {
+    const expDate = new Date(expenseDoc.date);
+    const alerts = await getBudgetAlertsForUser(userId, expDate.getMonth() + 1, expDate.getFullYear());
+    const catId = expenseDoc.category?._id?.toString() || expenseDoc.category?.toString();
+    const parentId = expenseDoc.category?.parentCategory?._id?.toString() || expenseDoc.category?.parentCategory?.toString();
+    return alerts.find((a) => {
+      const budgetCatId = a.category?._id?.toString() || a.category?.toString();
+      return budgetCatId === catId || (parentId && budgetCatId === parentId);
+    }) || null;
+  } catch {
+    return null;
+  }
+}
 
 // ==========================================
 // FEATURE R4: EXPENSE LOGGING CONTROLLERS
@@ -197,9 +214,12 @@ const createExpense = async (req, res) => {
       .populate('account', 'name accountType balance currency')
       .populate(categoryPopulate);
 
+    const budgetAlert = await checkExpenseBudgetAlert(req.user._id, populatedExpense);
+
     res.status(201).json({
       message: 'Expense logged successfully',
       expense: populatedExpense,
+      budgetAlert,
       updatedAccount: {
         id: account._id,
         name: account.name,
@@ -296,9 +316,12 @@ const updateExpense = async (req, res) => {
       .populate('account', 'name accountType balance currency')
       .populate(categoryPopulate);
 
+    const budgetAlert = await checkExpenseBudgetAlert(req.user._id, updated);
+
     res.json({
       message: 'Expense updated successfully',
       expense: updated,
+      budgetAlert,
     });
   } catch (error) {
     res.status(500).json({ message: error.message });

@@ -5,6 +5,11 @@ export const getBudgets = async (params = {}) => {
   return data;
 };
 
+export const getBudgetAlerts = async (params = {}) => {
+  const { data } = await API.get('/budgets/alerts', { params });
+  return data;
+};
+
 export const saveBudget = async (budgetData) => {
   const { data } = await API.post('/budgets', budgetData);
   return data;

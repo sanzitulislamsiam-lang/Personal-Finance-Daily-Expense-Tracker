@@ -22,6 +22,8 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { getExpenses, createExpense, updateExpense, deleteExpense, removeReceipt } from '../api/transactionApi';
 import { getCategories } from '../api/categoryApi';
+import { getBudgetAlerts } from '../api/budgetApi';
+import BudgetAlertBanner from '../components/budgets/BudgetAlertBanner';
 import { getAccounts } from '../api/accountApi';
 import { formatCurrency } from '../utils/formatCurrency';
 import TransactionForm from '../components/transactions/TransactionForm';
@@ -33,6 +35,7 @@ export default function ExpenseLog() {
   const [expenses, setExpenses] = useState([]);
   const [accounts, setAccounts] = useState([]);
   const [categories, setCategories] = useState([]);
+  const [budgetAlerts, setBudgetAlerts] = useState([]);
   const [summary, setSummary] = useState({
     count: 0,
     totalExpenses: 0,
@@ -79,12 +82,14 @@ export default function ExpenseLog() {
 
   const loadAccountsAndCategories = async () => {
     try {
-      const [accRes, catRes] = await Promise.all([
+      const [accRes, catRes, alertsData] = await Promise.all([
         getAccounts(),
         getCategories({ type: 'Expense' }),
+        getBudgetAlerts().catch(() => ({ alerts: [] })),
       ]);
       setAccounts(accRes.accounts || []);
       setCategories(Array.isArray(catRes) ? catRes : catRes.categories || []);
+      setBudgetAlerts(alertsData?.alerts || []);
     } catch (err) {
       console.error('Failed to load initial accounts/categories:', err);
     }
@@ -125,17 +130,29 @@ export default function ExpenseLog() {
   const handleFormSubmit = async (payload) => {
     try {
       setSubmitting(true);
+      let res;
       if (editingExpense) {
-        await updateExpense(editingExpense._id, payload);
+        res = await updateExpense(editingExpense._id, payload);
+      } else {
+        res = await createExpense(payload);
+      }
+
+      if (res?.budgetAlert) {
+        const alertCat = res.budgetAlert.category?.name || 'this category';
+        const pct = res.budgetAlert.percentage;
         setNotification({
-          type: 'success',
-          message: 'Expense record updated successfully!',
+          type: 'error',
+          message:
+            res.budgetAlert.alertLevel === 'exceeded'
+              ? `Budget alert: ${alertCat} reached ${pct}% (limit exceeded)!`
+              : `Budget warning: ${alertCat} reached ${pct}% of your monthly limit.`,
         });
       } else {
-        await createExpense(payload);
         setNotification({
           type: 'success',
-          message: 'New daily expense logged and account balance updated!',
+          message: editingExpense
+            ? 'Expense record updated successfully!'
+            : 'New daily expense logged and account balance updated!',
         });
       }
 
@@ -143,8 +160,12 @@ export default function ExpenseLog() {
       setEditingExpense(null);
       fetchExpenseData();
       // Refresh accounts in case balance changed
-      const accRes = await getAccounts();
+      const [accRes, alertsRes] = await Promise.all([
+        getAccounts(),
+        getBudgetAlerts().catch(() => ({ alerts: [] })),
+      ]);
       setAccounts(accRes.accounts || []);
+      setBudgetAlerts(alertsRes?.alerts || []);
     } catch (err) {
       setNotification({
         type: 'error',
@@ -166,8 +187,12 @@ export default function ExpenseLog() {
       });
       setDeletingExpense(null);
       fetchExpenseData();
-      const accRes = await getAccounts();
+      const [accRes, alertsRes] = await Promise.all([
+        getAccounts(),
+        getBudgetAlerts().catch(() => ({ alerts: [] })),
+      ]);
       setAccounts(accRes.accounts || []);
+      setBudgetAlerts(alertsRes?.alerts || []);
     } catch (err) {
       setNotification({
         type: 'error',
@@ -342,6 +367,13 @@ export default function ExpenseLog() {
           </div>
         </div>
       </div>
+
+      {/* Active Budget Over-spend Alerts (80% & 100%) */}
+      <BudgetAlertBanner
+        alerts={budgetAlerts}
+        preferredCurrency={user?.preferredCurrency}
+        isMasked={isMasked}
+      />
 
       {/* Filter Component */}
       <TransactionFilter

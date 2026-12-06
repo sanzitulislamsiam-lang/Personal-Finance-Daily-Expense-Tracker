@@ -3,7 +3,8 @@ const Category = require('../models/Category');
 const Transaction = require('../models/Transaction');
 
 /**
- * Compute spent amount per budgeted category for a given user, month, and year.
+ * Compute spent amount and 80%/100% alert status per budgeted category
+ * for a given user, month, and year.
  * Includes expenses logged to child subcategories if the budgeted category is a parent.
  */
 async function enrichBudgetsWithSpending(userId, budgets, month, year) {
@@ -21,7 +22,6 @@ async function enrichBudgetsWithSpending(userId, budgets, month, year) {
     }).select('_id parentCategory'),
   ]);
 
-  // Map each category ID to its direct total spent
   const directSpent = {};
   for (const tx of monthExpenses) {
     const catId = tx.category?.toString();
@@ -30,7 +30,6 @@ async function enrichBudgetsWithSpending(userId, budgets, month, year) {
     }
   }
 
-  // Map parentCategory ID -> array of child subcategory IDs
   const childrenByParent = {};
   for (const cat of allCategories) {
     if (cat.parentCategory) {
@@ -44,7 +43,6 @@ async function enrichBudgetsWithSpending(userId, budgets, month, year) {
     const catId = budget.category?._id?.toString() || budget.category?.toString();
     let spent = directSpent[catId] || 0;
 
-    // Include child subcategory spending when budgeting a parent category
     const childIds = childrenByParent[catId] || [];
     for (const childId of childIds) {
       spent += directSpent[childId] || 0;
@@ -56,13 +54,41 @@ async function enrichBudgetsWithSpending(userId, budgets, month, year) {
       ? Number(((roundedSpent / budget.monthlyLimit) * 100).toFixed(1))
       : 0;
 
+    let alertLevel = 'normal';
+    if (percentage >= 100) {
+      alertLevel = 'exceeded';
+    } else if (percentage >= 80) {
+      alertLevel = 'warning';
+    }
+
     return {
       ...budget.toObject(),
       spent: roundedSpent,
       remaining,
       percentage,
+      alertLevel,
     };
   });
+}
+
+/**
+ * Check active 80% / 100% budget alerts for a user in a given month/year.
+ */
+async function getBudgetAlertsForUser(userId, month, year) {
+  const rawBudgets = await Budget.find({ user: userId, month, year }).populate({
+    path: 'category',
+    select: 'name icon color type parentCategory',
+    populate: { path: 'parentCategory', select: 'name color' },
+  });
+
+  if (rawBudgets.length === 0) {
+    return [];
+  }
+
+  const enriched = await enrichBudgetsWithSpending(userId, rawBudgets, month, year);
+  return enriched
+    .filter((b) => b.alertLevel === 'warning' || b.alertLevel === 'exceeded')
+    .sort((a, b) => b.percentage - a.percentage);
 }
 
 // @desc    Get all category budgets for a specific month/year with spending progress
@@ -91,6 +117,8 @@ const getBudgets = async (req, res) => {
     const totalBudgeted = budgets.reduce((sum, b) => sum + b.monthlyLimit, 0);
     const totalSpent = budgets.reduce((sum, b) => sum + b.spent, 0);
     const totalRemaining = Number((totalBudgeted - totalSpent).toFixed(2));
+    const warningCount = budgets.filter((b) => b.alertLevel === 'warning').length;
+    const exceededCount = budgets.filter((b) => b.alertLevel === 'exceeded').length;
 
     res.json({
       month,
@@ -101,7 +129,33 @@ const getBudgets = async (req, res) => {
         totalBudgeted: Number(totalBudgeted.toFixed(2)),
         totalSpent: Number(totalSpent.toFixed(2)),
         totalRemaining,
+        warningCount,
+        exceededCount,
       },
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// @desc    Get active 80% and 100% budget over-spend alerts
+// @route   GET /api/budgets/alerts
+// @access  Private
+const getBudgetAlerts = async (req, res) => {
+  try {
+    const now = new Date();
+    const month = Number(req.query.month) || now.getMonth() + 1;
+    const year = Number(req.query.year) || now.getFullYear();
+
+    const alerts = await getBudgetAlertsForUser(req.user._id, month, year);
+
+    res.json({
+      month,
+      year,
+      alerts,
+      warningCount: alerts.filter((a) => a.alertLevel === 'warning').length,
+      exceededCount: alerts.filter((a) => a.alertLevel === 'exceeded').length,
+      totalAlerts: alerts.length,
     });
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -238,6 +292,8 @@ const deleteBudget = async (req, res) => {
 
 module.exports = {
   getBudgets,
+  getBudgetAlerts,
+  getBudgetAlertsForUser,
   upsertBudget,
   updateBudget,
   deleteBudget,

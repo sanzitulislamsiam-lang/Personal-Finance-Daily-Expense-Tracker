@@ -18,6 +18,7 @@ import { useAuth } from '../context/AuthContext';
 import { getBudgets, saveBudget, updateBudget, deleteBudget } from '../api/budgetApi';
 import { getCategories } from '../api/categoryApi';
 import { formatCurrency } from '../utils/formatCurrency';
+import BudgetAlertBanner from '../components/budgets/BudgetAlertBanner';
 
 const MONTH_NAMES = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -238,6 +239,8 @@ export default function BudgetView() {
     );
   };
 
+  const activeAlerts = budgets.filter((b) => b.alertLevel === 'warning' || b.alertLevel === 'exceeded');
+
   const overallPercent =
     summary.totalBudgeted > 0
       ? Math.min(100, Number(((summary.totalSpent / summary.totalBudgeted) * 100).toFixed(1)))
@@ -339,6 +342,14 @@ export default function BudgetView() {
         </div>
       </div>
 
+      {/* Over-spend Alerts (80% & 100%) */}
+      <BudgetAlertBanner
+        alerts={activeAlerts}
+        preferredCurrency={user?.preferredCurrency}
+        isMasked={isMasked}
+        showManageLink={false}
+      />
+
       {/* Notification */}
       {notification.message && (
         <div
@@ -393,12 +404,19 @@ export default function BudgetView() {
             const cat = budget.category || {};
             const catColor = cat.color || '#6366F1';
             const cappedWidth = Math.min(100, budget.percentage || 0);
-            const isOver = budget.spent > budget.monthlyLimit;
+            const isOver = budget.alertLevel === 'exceeded' || budget.percentage >= 100;
+            const isWarning = !isOver && (budget.alertLevel === 'warning' || budget.percentage >= 80);
 
             return (
               <div
                 key={budget._id}
-                className="bg-white dark:bg-[#121826] rounded-3xl border border-slate-200/80 dark:border-slate-800/80 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-4"
+                className={`bg-white dark:bg-[#121826] rounded-3xl border p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-4 ${
+                  isOver
+                    ? 'border-rose-300 dark:border-rose-800/80'
+                    : isWarning
+                    ? 'border-amber-300 dark:border-amber-800/80'
+                    : 'border-slate-200/80 dark:border-slate-800/80'
+                }`}
               >
                 <div className="space-y-4">
                   {/* Card Header */}
@@ -463,13 +481,21 @@ export default function BudgetView() {
                         className="h-full rounded-full transition-all duration-500"
                         style={{
                           width: `${cappedWidth}%`,
-                          backgroundColor: isOver ? '#EF4444' : catColor,
+                          backgroundColor: isOver ? '#EF4444' : isWarning ? '#F59E0B' : catColor,
                         }}
                       />
                     </div>
                     <div className="flex items-center justify-between text-[11px] font-semibold">
-                      <span className={isOver ? 'text-rose-500 font-bold' : 'text-slate-500 dark:text-slate-400'}>
-                        {budget.percentage}% used
+                      <span
+                        className={
+                          isOver
+                            ? 'text-rose-500 font-bold'
+                            : isWarning
+                            ? 'text-amber-500 font-bold'
+                            : 'text-slate-500 dark:text-slate-400'
+                        }
+                      >
+                        {budget.percentage}% used {isOver ? '• Limit Exceeded' : isWarning ? '• 80%+ Alert' : ''}
                       </span>
                       <span className={isOver ? 'text-rose-500 font-bold' : 'text-emerald-600 dark:text-emerald-400'}>
                         {isMasked
