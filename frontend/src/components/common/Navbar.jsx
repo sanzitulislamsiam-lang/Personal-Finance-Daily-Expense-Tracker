@@ -18,6 +18,7 @@ import {
   Target,
   Repeat,
   LineChart,
+  SearchCheck,
 } from 'lucide-react';
 
 export default function Navbar() {
@@ -151,6 +152,18 @@ export default function Navbar() {
                 >
                   <LineChart className="w-3.5 h-3.5 text-violet-500" />
                   Forecast
+                </Link>
+
+                <Link
+                  to="/search"
+                  className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                    isActive('/search')
+                      ? 'bg-white dark:bg-slate-700 text-sky-600 dark:text-sky-400 shadow-sm border border-slate-200/50 dark:border-slate-600/50'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-slate-700/50'
+                  }`}
+                >
+                  <SearchCheck className="w-3.5 h-3.5 text-sky-500" />
+                  Search
                 </Link>
 
                 <Link
