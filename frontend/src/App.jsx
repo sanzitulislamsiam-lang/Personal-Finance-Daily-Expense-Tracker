@@ -15,6 +15,7 @@ import BudgetView from './pages/BudgetView';
 import RecurringTransactions from './pages/RecurringTransactions';
 import Forecast from './pages/Forecast';
 import AdvancedSearch from './pages/AdvancedSearch';
+import Debts from './pages/Debts';
 import Login from './pages/Login';
 
 export default function App() {
@@ -110,6 +111,16 @@ export default function App() {
                       <ProtectedRoute>
                         <PinLock section="transactions">
                           <AdvancedSearch />
+                        </PinLock>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/debts"
+                    element={
+                      <ProtectedRoute>
+                        <PinLock section="debts">
+                          <Debts />
                         </PinLock>
                       </ProtectedRoute>
                     }
