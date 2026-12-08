@@ -12,6 +12,7 @@ import ExpenseLog from './pages/ExpenseLog';
 import IncomeLog from './pages/IncomeLog';
 import Categories from './pages/Categories';
 import BudgetView from './pages/BudgetView';
+import Goals from './pages/Goals';
 import RecurringTransactions from './pages/RecurringTransactions';
 import Forecast from './pages/Forecast';
 import AdvancedSearch from './pages/AdvancedSearch';
@@ -82,6 +83,16 @@ export default function App() {
                       <ProtectedRoute>
                         <PinLock section="budgets">
                           <BudgetView />
+                        </PinLock>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/goals"
+                    element={
+                      <ProtectedRoute>
+                        <PinLock section="goals">
+                          <Goals />
                         </PinLock>
                       </ProtectedRoute>
                     }

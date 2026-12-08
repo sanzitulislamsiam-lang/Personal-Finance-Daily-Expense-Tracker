@@ -20,6 +20,7 @@ app.use('/api/accounts', require('./routes/accountRoutes'));
 app.use('/api/transactions', require('./routes/transactionRoutes'));
 app.use('/api/categories', require('./routes/categoryRoutes'));
 app.use('/api/budgets', require('./routes/budgetRoutes'));
+app.use('/api/goals', require('./routes/goalRoutes'));
 app.use('/api/recurring', require('./routes/recurringRoutes'));
 app.use('/api/debts', require('./routes/debtRoutes')); // R13: Lend & Borrow Tracker
 app.use('/api/analytics', require('./routes/analyticsRoutes')); // R14: Visual Analytics Dashboard

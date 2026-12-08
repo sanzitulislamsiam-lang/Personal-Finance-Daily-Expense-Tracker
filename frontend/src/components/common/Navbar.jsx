@@ -16,6 +16,7 @@ import {
   TrendingUp,
   FolderTree,
   Target,
+  PiggyBank,
   Repeat,
   LineChart,
   SearchCheck,
@@ -39,10 +40,10 @@ export default function Navbar() {
 
   return (
     <nav className="bg-white/70 dark:bg-[#0E1322]/80 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-800/80 sticky top-0 z-50 transition-colors duration-300">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-16 items-center">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex justify-between h-16 items-center gap-4">
           {/* Custom SVG Aesthetic Brand Logo */}
-          <div className="flex items-center gap-8">
+          <div className="flex items-center gap-5 min-w-0">
             <Link to="/accounts" className="flex items-center gap-2.5 group">
               <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-600 via-emerald-500 to-cyan-500 flex items-center justify-center p-2 shadow-lg shadow-emerald-500/25 group-hover:scale-105 group-hover:rotate-3 transition-all duration-200 border border-white/20">
                 <svg viewBox="0 0 36 36" fill="none" className="w-full h-full">
@@ -122,7 +123,7 @@ export default function Navbar() {
 
                 <Link
                   to="/budgets"
-                  className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
                     isActive('/budgets')
                       ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-sm border border-slate-200/50 dark:border-slate-600/50'
                       : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-slate-700/50'
@@ -133,8 +134,20 @@ export default function Navbar() {
                 </Link>
 
                 <Link
+                  to="/goals"
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
+                    isActive('/goals')
+                      ? 'bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-400 shadow-sm border border-slate-200/50 dark:border-slate-600/50'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-slate-700/50'
+                  }`}
+                >
+                  <PiggyBank className="w-3.5 h-3.5 text-emerald-500" />
+                  Goals
+                </Link>
+
+                <Link
                   to="/recurring"
-                  className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
                     isActive('/recurring')
                       ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-sm border border-slate-200/50 dark:border-slate-600/50'
                       : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-slate-700/50'
@@ -146,7 +159,7 @@ export default function Navbar() {
 
                 <Link
                   to="/forecast"
-                  className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
                     isActive('/forecast')
                       ? 'bg-white dark:bg-slate-700 text-violet-600 dark:text-violet-400 shadow-sm border border-slate-200/50 dark:border-slate-600/50'
                       : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-slate-700/50'
@@ -155,10 +168,9 @@ export default function Navbar() {
                   <LineChart className="w-3.5 h-3.5 text-violet-500" />
                   Forecast
                 </Link>
-
                 <Link
                   to="/search"
-                  className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
                     isActive('/search')
                       ? 'bg-white dark:bg-slate-700 text-sky-600 dark:text-sky-400 shadow-sm border border-slate-200/50 dark:border-slate-600/50'
                       : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-slate-700/50'
@@ -170,7 +182,7 @@ export default function Navbar() {
 
                 <Link
                   to="/debts"
-                  className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
                     isActive('/debts')
                       ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-sm border border-slate-200/50 dark:border-slate-600/50'
                       : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-slate-700/50'
@@ -182,7 +194,7 @@ export default function Navbar() {
 
                 <Link
                   to="/analytics"
-                  className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
                     isActive('/analytics')
                       ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-sm border border-slate-200/50 dark:border-slate-600/50'
                       : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-slate-700/50'
@@ -190,18 +202,6 @@ export default function Navbar() {
                 >
                   <BarChart3 className="w-3.5 h-3.5 text-indigo-500" />
                   Analytics
-                </Link>
-
-                <Link
-                  to="/profile"
-                  className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                    isActive('/profile')
-                      ? 'bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-400 shadow-sm border border-slate-200/50 dark:border-slate-600/50'
-                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-slate-700/50'
-                  }`}
-                >
-                  <User className="w-3.5 h-3.5 text-emerald-500" />
-                  Profile
                 </Link>
               </div>
             )}
@@ -256,7 +256,7 @@ export default function Navbar() {
                     />
                     <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 rounded-full ring-2 ring-white dark:ring-slate-900"></span>
                   </div>
-                  <div className="hidden sm:block text-left">
+                  <div className="hidden sm:block text-left whitespace-nowrap">
                     <div className="text-xs font-bold text-slate-800 dark:text-slate-100 leading-tight">{user.name}</div>
                     <div className="text-[10px] text-slate-400 dark:text-slate-500 font-medium">Standard Plan</div>
                   </div>
