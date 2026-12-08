@@ -61,6 +61,17 @@ const userSchema = new mongoose.Schema(
         select: false,
       },
     },
+
+    // R19: automated reminders
+    reminderSettings: {
+      emailEnabled: { type: Boolean, default: false }, // send e-mails
+      pushEnabled: { type: Boolean, default: true }, // in-app bell + browser notifications
+      dailyLogReminder: { type: Boolean, default: false }, // "log today's expenses"
+      dailyLogTime: { type: String, default: '20:00', match: /^([01]\d|2[0-3]):[0-5]\d$/ },
+      billReminders: { type: Boolean, default: true }, // bill-due reminders
+      billNotifyDaysBefore: { type: Number, default: 2, min: 0, max: 30 },
+      timezone: { type: String, default: 'Asia/Dhaka' }, // so "20:00" means the user's 20:00
+    },
   },
   {
     timestamps: true,
@@ -92,6 +103,20 @@ userSchema.methods.publicPrivacy = function () {
     maskBalances: Boolean(p.maskBalances),
     pinEnabled: Boolean(p.pinEnabled),
     lockedSections: p.lockedSections ? Array.from(p.lockedSections) : [],
+  };
+};
+
+// R19: reminder settings as sent to the client
+userSchema.methods.publicReminders = function () {
+  const r = this.reminderSettings || {};
+  return {
+    emailEnabled: Boolean(r.emailEnabled),
+    pushEnabled: r.pushEnabled !== false,
+    dailyLogReminder: Boolean(r.dailyLogReminder),
+    dailyLogTime: r.dailyLogTime || '20:00',
+    billReminders: r.billReminders !== false,
+    billNotifyDaysBefore: r.billNotifyDaysBefore ?? 2,
+    timezone: r.timezone || 'Asia/Dhaka',
   };
 };
 

@@ -1,12 +1,12 @@
 const dotenv = require('dotenv');
 const connectDB = require('./config/db');
-const { initCronScheduler } = require('./services/cronService');
+const { initCronScheduler, startCronJobs } = require('./services/cronService');
 
 // Load environment variables
 dotenv.config();
 
-// Connect to MongoDB
-connectDB();
+// Connect to MongoDB, then start the reminder scheduler (R19)
+connectDB().then(startCronJobs);
 
 // Initialize Cron Scheduler for recurring transactions (R8)
 initCronScheduler();

@@ -2,6 +2,7 @@ const cron = require('node-cron');
 const RecurringTransaction = require('../models/RecurringTransaction');
 const Transaction = require('../models/Transaction');
 const Account = require('../models/Account');
+const { runReminderCycle } = require('./reminderService');
 
 /**
  * Calculates the next due date given the current date and frequency interval
@@ -198,9 +199,28 @@ const initCronScheduler = () => {
   }
 };
 
+/**
+ * R19: runs the reminder check once every minute (daily "log your expenses" + bill-due reminders).
+ * Started from server.js only (never from app.js), so tests do not start timers.
+ */
+const startCronJobs = () => {
+  cron.schedule('* * * * *', async () => {
+    try {
+      const summary = await runReminderCycle();
+      if (summary.daily || summary.bills) {
+        console.log(`[cron] reminders sent: ${summary.daily} daily, ${summary.bills} bill`);
+      }
+    } catch (error) {
+      console.error('[cron] reminder cycle failed:', error.message);
+    }
+  });
+  console.log('[cron] reminder scheduler started (every minute)');
+};
+
 module.exports = {
   calculateNextDueDate,
   executeRecurringSchedule,
   processAllDueRecurring,
   initCronScheduler,
+  startCronJobs,
 };
