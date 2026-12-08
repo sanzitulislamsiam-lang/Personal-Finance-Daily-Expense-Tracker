@@ -127,6 +127,7 @@ const deleteAccount = async (req, res) => {
     account.isActive = false;
     await account.save();
 
+    res.locals.auditLabel = account.name; // R20: shown in the activity history
     res.json({ message: 'Account removed successfully', id: req.params.id });
   } catch (error) {
     res.status(500).json({ message: error.message });

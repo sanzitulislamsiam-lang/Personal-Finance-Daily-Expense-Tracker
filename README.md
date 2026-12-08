@@ -17,23 +17,6 @@ Tests: `cd backend && npm test` (needs local MongoDB) and `cd frontend && npm te
 To lock another page: wrap it with `<PinLock section="budgets">` in `App.jsx` and add `router.use(requirePinUnlock('budgets'))` in its routes file.
 
 
-## R19 - Automated Reminders
-
-* **Settings** (Reminders page): in-app/browser notifications, e-mail reminders, daily "log your expenses" reminder at a chosen time, bill-due reminders (N days before + on the due day). Times use the user's own time zone.
-* **Bills**: add bills (one-time or monthly) with a due date. Monthly bills roll forward automatically; "mark paid" moves them to next month.
-* **How it works**: `services/cronService.js` runs `runReminderCycle()` every minute (node-cron). A unique `(user, dedupeKey)` index guarantees a reminder is never sent twice. E-mail goes through Nodemailer (`services/emailService.js`); without `SMTP_*` in `.env` mails are only printed in the server console.
-* The bell in the navbar shows unread reminders and pops a browser notification for new ones (while the app is open).
-
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET / PUT | `/api/reminders/settings` | notification settings |
-| POST | `/api/reminders/test` | send a test reminder now |
-| GET / POST | `/api/reminders` | list / add bills |
-| PUT / DELETE | `/api/reminders/:id` | edit / delete a bill |
-| POST | `/api/reminders/:id/paid` | mark a bill paid |
-| GET | `/api/notifications` | bell list + unread count |
-| PUT | `/api/notifications/:id/read`, `/read-all` | mark read |
-
 ## R15 - Advanced Search & Filter
 
 * **Search page** (`/search`): one search over expenses **and** incomes - keyword (note, tag, category, account), date range (+ quick buttons), category (a parent also matches its subcategories), amount range, payment type (Cash / Bank / Mobile Wallet / Credit Card), account, Expense / Income / All. Sort by date or amount, 20 results per page, total income / expense / net of the matching results.

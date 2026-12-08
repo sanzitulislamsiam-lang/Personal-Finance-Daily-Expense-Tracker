@@ -7,15 +7,16 @@ const {
   deleteCategory,
 } = require('../controllers/categoryController');
 const { protect } = require('../middleware/authMiddleware');
+const { audit } = require('../middleware/auditMiddleware'); // R20: activity history
 
 router.use(protect);
 
 router.route('/')
   .get(getCategories)
-  .post(createCategory);
+  .post(audit('CREATE', 'Category'), createCategory);
 
 router.route('/:id')
-  .put(updateCategory)
-  .delete(deleteCategory);
+  .put(audit('UPDATE', 'Category'), updateCategory)
+  .delete(audit('DELETE', 'Category'), deleteCategory);
 
 module.exports = router;

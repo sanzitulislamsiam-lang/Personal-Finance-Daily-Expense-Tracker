@@ -24,8 +24,6 @@ app.use('/api/recurring', require('./routes/recurringRoutes'));
 app.use('/api/forecast', require('./routes/forecastRoutes'));
 app.use('/api/search', require('./routes/searchRoutes')); // R15: Advanced Search & Filter
 app.use('/api/audit', require('./routes/auditRoutes')); // R20: Audit Log / Activity History
-app.use('/api/reminders', require('./routes/reminderRoutes')); // R19: Automated Reminders
-app.use('/api/notifications', require('./routes/notificationRoutes')); // R19: in-app notifications (bell)
 
 // Health check endpoint
 app.get('/', (req, res) => {

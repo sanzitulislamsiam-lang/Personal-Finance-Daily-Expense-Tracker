@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const User = require('../models/User');
 const bcrypt = require('bcryptjs');
 const LOCKABLE_SECTIONS = require('../config/lockableSections');
+const { logActivity } = require('../middleware/auditMiddleware');
 const { generateUnlockToken, UNLOCK_TTL_SECONDS } = require('../utils/pinToken');
 
 // ---------------------------------------------------------------------------
@@ -166,6 +167,15 @@ const updateUserProfile = async (req, res) => {
 
     const updatedUser = await user.save();
 
+    // R20: only field names are logged, never values
+    await logActivity(req, {
+      action: 'UPDATE',
+      entityType: 'Profile',
+      entityId: req.user._id,
+      description: 'Updated profile',
+      changedFields: Object.keys(req.body || {}).map((k) => (k === 'privacySettings' ? 'maskBalances' : k)),
+    });
+
     res.json({
       _id: updatedUser._id,
       name: updatedUser.name,
@@ -230,6 +240,13 @@ const updatePrivacySettings = async (req, res) => {
 
     await User.updateOne({ _id: req.user._id }, { $set });
     const updated = await User.findById(req.user._id);
+    await logActivity(req, {
+      action: 'UPDATE',
+      entityType: 'Security',
+      entityId: req.user._id,
+      description: 'Updated privacy settings',
+      changedFields: Object.keys($set).map((k) => k.replace('privacySettings.', '')),
+    });
     res.json({
       privacySettings: updated.publicPrivacy(),
       message: 'Privacy settings updated',
@@ -269,10 +286,17 @@ const setPin = async (req, res) => {
       }
     );
     const updated = await User.findById(req.user._id);
+    const wasChange = req.user.privacySettings.pinEnabled;
+    await logActivity(req, {
+      action: wasChange ? 'UPDATE' : 'CREATE',
+      entityType: 'Security',
+      entityId: req.user._id,
+      description: wasChange ? 'Changed security PIN' : 'Created security PIN',
+    });
 
     res.json({
       privacySettings: updated.publicPrivacy(),
-      message: req.user.privacySettings.pinEnabled ? 'PIN changed successfully' : 'PIN created successfully',
+      message: wasChange ? 'PIN changed successfully' : 'PIN created successfully',
     });
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -307,6 +331,12 @@ const removePin = async (req, res) => {
       }
     );
     const updated = await User.findById(req.user._id);
+    await logActivity(req, {
+      action: 'DELETE',
+      entityType: 'Security',
+      entityId: req.user._id,
+      description: 'Removed security PIN',
+    });
 
     res.json({ privacySettings: updated.publicPrivacy(), message: 'PIN removed' });
   } catch (error) {

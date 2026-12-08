@@ -1,5 +1,6 @@
 const User = require('../models/User');
 const generateToken = require('../utils/generateToken');
+const { logActivity } = require('../middleware/auditMiddleware');
 
 // @desc    Register a new user
 // @route   POST /api/auth/register
@@ -58,6 +59,15 @@ const loginUser = async (req, res) => {
     if (!isMatch) {
       return res.status(401).json({ message: 'Invalid email or password' });
     }
+
+    // R20: record the login in the activity history
+    await logActivity(req, {
+      user: user._id,
+      action: 'LOGIN',
+      entityType: 'Auth',
+      entityId: user._id,
+      description: 'Logged in',
+    });
 
     res.json({
       _id: user._id,

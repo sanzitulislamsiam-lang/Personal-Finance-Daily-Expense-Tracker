@@ -15,7 +15,6 @@ import BudgetView from './pages/BudgetView';
 import RecurringTransactions from './pages/RecurringTransactions';
 import Forecast from './pages/Forecast';
 import AdvancedSearch from './pages/AdvancedSearch';
-import Reminders from './pages/Reminders';
 import AuditLog from './pages/AuditLog';
 import Login from './pages/Login';
 
@@ -113,14 +112,6 @@ export default function App() {
                         <PinLock section="transactions">
                           <AdvancedSearch />
                         </PinLock>
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path="/reminders"
-                    element={
-                      <ProtectedRoute>
-                        <Reminders />
                       </ProtectedRoute>
                     }
                   />

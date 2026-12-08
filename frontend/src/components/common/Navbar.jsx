@@ -3,7 +3,6 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { usePrivacy } from '../../context/PrivacyContext';
-import NotificationBell from './NotificationBell';
 import {
   User,
   LogOut,
@@ -20,7 +19,6 @@ import {
   Repeat,
   LineChart,
   SearchCheck,
-  BellRing,
   History,
 } from 'lucide-react';
 
@@ -170,18 +168,6 @@ export default function Navbar() {
                 </Link>
 
                 <Link
-                  to="/reminders"
-                  className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                    isActive('/reminders')
-                      ? 'bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-400 shadow-sm border border-slate-200/50 dark:border-slate-600/50'
-                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-slate-700/50'
-                  }`}
-                >
-                  <BellRing className="w-3.5 h-3.5 text-emerald-500" />
-                  Reminders
-                </Link>
-
-                <Link
                   to="/activity"
                   className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                     isActive('/activity')
@@ -218,9 +204,6 @@ export default function Navbar() {
             >
               {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4 text-slate-700" />}
             </button>
-
-            {/* R19: reminders bell */}
-            {user && <NotificationBell />}
 
             {/* Balance Masking Toggle */}
             {user && (
