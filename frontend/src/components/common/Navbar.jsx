@@ -20,6 +20,9 @@ import {
   LineChart,
   SearchCheck,
   History,
+  ArrowLeftRight,
+  BarChart3,
+  Users,
 } from 'lucide-react';
 
 export default function Navbar() {
@@ -165,6 +168,42 @@ export default function Navbar() {
                 >
                   <SearchCheck className="w-3.5 h-3.5 text-sky-500" />
                   Search
+                </Link>
+
+                <Link
+                  to="/debts"
+                  className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                    isActive('/debts')
+                      ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-sm border border-slate-200/50 dark:border-slate-600/50'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-slate-700/50'
+                  }`}
+                >
+                  <ArrowLeftRight className="w-3.5 h-3.5 text-teal-500" />
+                  Lend &amp; Borrow
+                </Link>
+
+                <Link
+                  to="/analytics"
+                  className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                    isActive('/analytics')
+                      ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-sm border border-slate-200/50 dark:border-slate-600/50'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-slate-700/50'
+                  }`}
+                >
+                  <BarChart3 className="w-3.5 h-3.5 text-indigo-500" />
+                  Analytics
+                </Link>
+
+                <Link
+                  to="/split-bills"
+                  className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                    isActive('/split-bills')
+                      ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-sm border border-slate-200/50 dark:border-slate-600/50'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-slate-700/50'
+                  }`}
+                >
+                  <Users className="w-3.5 h-3.5 text-indigo-500" />
+                  Split Bills
                 </Link>
 
                 <Link

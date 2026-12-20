@@ -21,6 +21,9 @@ app.use('/api/transactions', require('./routes/transactionRoutes'));
 app.use('/api/categories', require('./routes/categoryRoutes'));
 app.use('/api/budgets', require('./routes/budgetRoutes'));
 app.use('/api/recurring', require('./routes/recurringRoutes'));
+app.use('/api/debts', require('./routes/debtRoutes')); // R13: Lend & Borrow Tracker
+app.use('/api/analytics', require('./routes/analyticsRoutes')); // R14: Visual Analytics Dashboard
+app.use('/api/split-bills', require('./routes/splitBillRoutes')); // R18: Split Bill & Shared Expense Tracker
 app.use('/api/forecast', require('./routes/forecastRoutes'));
 app.use('/api/search', require('./routes/searchRoutes')); // R15: Advanced Search & Filter
 app.use('/api/audit', require('./routes/auditRoutes')); // R20: Audit Log / Activity History

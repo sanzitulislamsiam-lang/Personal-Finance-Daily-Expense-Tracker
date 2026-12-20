@@ -16,6 +16,9 @@ import RecurringTransactions from './pages/RecurringTransactions';
 import Forecast from './pages/Forecast';
 import AdvancedSearch from './pages/AdvancedSearch';
 import AuditLog from './pages/AuditLog';
+import Debts from './pages/Debts';
+import Analytics from './pages/Analytics';
+import SplitBills from './pages/SplitBills';
 import Login from './pages/Login';
 
 export default function App() {
@@ -120,6 +123,36 @@ export default function App() {
                     element={
                       <ProtectedRoute>
                         <AuditLog />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/debts"
+                    element={
+                      <ProtectedRoute>
+                        <PinLock section="debts">
+                          <Debts />
+                        </PinLock>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/analytics"
+                    element={
+                      <ProtectedRoute>
+                        <PinLock section="analytics">
+                          <Analytics />
+                        </PinLock>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/split-bills"
+                    element={
+                      <ProtectedRoute>
+                        <PinLock section="transactions">
+                          <SplitBills />
+                        </PinLock>
                       </ProtectedRoute>
                     }
                   />
