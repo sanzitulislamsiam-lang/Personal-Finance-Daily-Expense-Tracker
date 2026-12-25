@@ -366,6 +366,7 @@ export default function MonthlyReports() {
                     name === 'totalIncome' ? 'Income' : 'Expense',
                   ]}
                   contentStyle={{ borderRadius: 12, fontSize: 12 }}
+                  labelStyle={{ color: '#0F172A', fontWeight: 700 }}
                 />
                 <Bar dataKey="totalIncome" fill="#10B981" radius={[6, 6, 0, 0]} />
                 <Bar dataKey="totalExpense" fill="#EF4444" radius={[6, 6, 0, 0]} />
