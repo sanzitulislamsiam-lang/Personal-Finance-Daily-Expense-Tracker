@@ -15,6 +15,7 @@ import {
   LineChart,
   Users,
   FileText,
+  Download,
   BellRing,
   History,
   User,
@@ -53,6 +54,7 @@ const NAV_GROUPS = [
     items: [
       { to: '/analytics', label: 'Analytics', icon: BarChart3, color: 'text-indigo-500' },
       { to: '/reports', label: 'Reports', icon: FileText, color: 'text-emerald-500' },
+      { to: '/export', label: 'Export Data', icon: Download, color: 'text-indigo-500' },
       { to: '/forecast', label: 'Forecast', icon: LineChart, color: 'text-violet-500' },
     ],
   },

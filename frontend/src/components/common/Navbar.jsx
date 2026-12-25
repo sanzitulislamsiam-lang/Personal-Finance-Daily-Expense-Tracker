@@ -20,6 +20,7 @@ const PAGE_TITLES = {
   '/debts': 'Lend & Borrow Tracker',
   '/analytics': 'Visual Analytics',
   '/reports': 'Monthly Summary Reports',
+  '/export': 'Data Export Center',
   '/reminders': 'Automated Reminders',
   '/activity': 'Activity & Audit Log',
   '/profile': 'Profile & Security',

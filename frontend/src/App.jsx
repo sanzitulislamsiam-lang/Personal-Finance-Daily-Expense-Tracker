@@ -22,6 +22,7 @@ import Debts from './pages/Debts';
 import Analytics from './pages/Analytics';
 import SplitBills from './pages/SplitBills';
 import MonthlyReports from './pages/MonthlyReports';
+import ExportData from './pages/ExportData';
 import Reminders from './pages/Reminders';
 import Login from './pages/Login';
 
@@ -180,6 +181,16 @@ export default function App() {
                       <ProtectedRoute>
                         <PinLock section="analytics">
                           <MonthlyReports />
+                        </PinLock>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/export"
+                    element={
+                      <ProtectedRoute>
+                        <PinLock section="analytics">
+                          <ExportData />
                         </PinLock>
                       </ProtectedRoute>
                     }
