@@ -13,6 +13,10 @@ import {
   ArrowLeftRight,
   BarChart3,
   LineChart,
+  Users,
+  FileText,
+  BellRing,
+  History,
   User,
   X,
 } from 'lucide-react';
@@ -30,6 +34,7 @@ const NAV_GROUPS = [
       { to: '/expenses', label: 'Expenses', icon: TrendingDown, color: 'text-red-500' },
       { to: '/income', label: 'Income', icon: TrendingUp, color: 'text-emerald-500' },
       { to: '/recurring', label: 'Recurring', icon: Repeat, color: 'text-indigo-500' },
+      { to: '/split-bills', label: 'Split Bills', icon: Users, color: 'text-indigo-500' },
       { to: '/search', label: 'Search', icon: SearchCheck, color: 'text-sky-500' },
       { to: '/categories', label: 'Categories', icon: FolderTree, color: 'text-emerald-500' },
     ],
@@ -40,18 +45,21 @@ const NAV_GROUPS = [
       { to: '/budgets', label: 'Budgets', icon: Target, color: 'text-indigo-500' },
       { to: '/goals', label: 'Goals', icon: PiggyBank, color: 'text-emerald-500' },
       { to: '/debts', label: 'Lend & Borrow', icon: ArrowLeftRight, color: 'text-teal-500' },
+      { to: '/reminders', label: 'Reminders', icon: BellRing, color: 'text-emerald-500' },
     ],
   },
   {
     label: 'Insights',
     items: [
       { to: '/analytics', label: 'Analytics', icon: BarChart3, color: 'text-indigo-500' },
+      { to: '/reports', label: 'Reports', icon: FileText, color: 'text-emerald-500' },
       { to: '/forecast', label: 'Forecast', icon: LineChart, color: 'text-violet-500' },
     ],
   },
   {
     label: 'Account',
     items: [
+      { to: '/activity', label: 'Activity Log', icon: History, color: 'text-emerald-500' },
       { to: '/profile', label: 'Profile & Security', icon: User, color: 'text-emerald-500' },
     ],
   },
