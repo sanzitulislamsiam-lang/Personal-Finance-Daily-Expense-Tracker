@@ -23,6 +23,7 @@ import {
   ArrowLeftRight,
   BarChart3,
   Users,
+  FileText,
 } from 'lucide-react';
 
 export default function Navbar() {
@@ -204,6 +205,18 @@ export default function Navbar() {
                 >
                   <Users className="w-3.5 h-3.5 text-indigo-500" />
                   Split Bills
+                </Link>
+
+                <Link
+                  to="/reports"
+                  className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                    isActive('/reports')
+                      ? 'bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-400 shadow-sm border border-slate-200/50 dark:border-slate-600/50'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-slate-700/50'
+                  }`}
+                >
+                  <FileText className="w-3.5 h-3.5 text-emerald-500" />
+                  Reports
                 </Link>
 
                 <Link

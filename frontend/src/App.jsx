@@ -19,6 +19,7 @@ import AuditLog from './pages/AuditLog';
 import Debts from './pages/Debts';
 import Analytics from './pages/Analytics';
 import SplitBills from './pages/SplitBills';
+import MonthlyReports from './pages/MonthlyReports';
 import Login from './pages/Login';
 
 export default function App() {
@@ -152,6 +153,16 @@ export default function App() {
                       <ProtectedRoute>
                         <PinLock section="transactions">
                           <SplitBills />
+                        </PinLock>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/reports"
+                    element={
+                      <ProtectedRoute>
+                        <PinLock section="analytics">
+                          <MonthlyReports />
                         </PinLock>
                       </ProtectedRoute>
                     }
