@@ -119,230 +119,176 @@ The charts, forecast, split calculation, reminders and PIN lock are written by u
 ```mermaid
 classDiagram
     class User {
-        -userId : String
-        -name : String
-        -email : String
-        -password : String
-        -preferredCurrency : String
-        -avatar : String
-        +register()
-        +login()
-        +updateProfile()
-    }
-
-    class StandardUser {
-        +viewActivityHistory()
-        +viewReports()
-    }
-
-    class SystemAdmin {
-        +manageBaseCategories()
-        +monitorHealth()
-        +updateUserStatus()
-    }
-
-    class PrivacySettings {
-        -pinHash : String
-        -balanceHidden : Boolean
-        -sectionLocked : Boolean
-        +toggleBalanceVisibility()
-        +setPin()
-        +verifyPin()
-    }
-
-    class Goal {
-        -goalId : String
-        -title : String
-        -targetAmount : Double
-        -deadline : Date
-        -savedAmount : Double
-        +setGoal()
-        +addContribution()
-    }
-
-    class Contribution {
-        -contributionId : String
-        -amount : Double
-        -date : Date
-        +record()
-    }
-
-    class Debt {
-        -debtId : String
-        -personName : String
-        -amount : Double
-        -type : String
-        -dueDate : Date
-        -isSettled : Boolean
-        +addRecord()
-        +updateRecord()
-        +settle()
-    }
-
-    class SplitBill {
-        -splitId : String
-        -description : String
-        -totalAmount : Double
-        -date : Date
-        +splitEqually()
-        +trackPendingBalances()
-    }
-
-    class Participant {
-        -participantId : String
-        -name : String
-        -shareAmount : Double
-        -pendingBalance : Double
-        +markPaid()
+        +name : string
+        +email : string
+        +password : string
+        +preferred_currency : string
+        +mask_balances : bool
+        +pin_hash : string
+        +locked_sections : array
+        +hasPin() bool
+        +currencySymbol() string
+        +initials() string
     }
 
     class Account {
-        -accountId : String
-        -name : String
-        -type : String
-        -openingBalance : Double
-        -currentBalance : Double
-        +createAccount()
-        +updateAccount()
-        +deleteAccount()
-        +updateBalance()
-    }
-
-    class Report {
-        -reportId : String
-        -month : String
-        -totalIncome : Double
-        -totalExpense : Double
-        -netSavings : Double
-        -projectedMonthlySpend : Double
-        +generateMonthlySummary()
-        +showCharts()
-        +forecastSpending()
-        +exportPDF()
-        +exportCSV()
-    }
-
-    class Reminder {
-        -reminderId : String
-        -type : String
-        -scheduledTime : Date
-        -channel : String
-        +schedule()
-        +sendEmail()
-        +sendPush()
-    }
-
-    class AuditLog {
-        -logId : String
-        -action : String
-        -entityType : String
-        -timestamp : Date
-        +record()
-        +viewHistory()
-    }
-
-    class Budget {
-        -budgetId : String
-        -month : String
-        -monthlyLimit : Double
-        -spentAmount : Double
-        -utilizationPercent : Double
-        +setLimit()
-        +adjustLimit()
-        +checkThreshold()
-    }
-
-    class BudgetAlert {
-        -alertId : String
-        -thresholdPercent : Integer
-        -triggeredAt : Date
-        +trigger()
-        +display()
+        +name : string
+        +account_type : string
+        +balance : decimal
+        +credit_limit : decimal
+        +is_active : bool
+        +canPay(amount) bool
+        +adjustBalance(delta) void
     }
 
     class Category {
-        -categoryId : String
-        -name : String
-        -type : String
-        -isSystemDefined : Boolean
-        +addCategory()
-        +editCategory()
-        +deleteCategory()
-    }
-
-    class Subcategory {
-        -subcategoryId : String
-        -name : String
-        +addSubcategory()
-        +editSubcategory()
-        +deleteSubcategory()
+        +name : string
+        +type : string
+        +color : string
+        +parent : Category
+        +isDefault() bool
+        +fullName() string
+        +idsWithChildren(id) array
     }
 
     class Transaction {
-        -transactionId : String
-        -amount : Double
-        -date : Date
-        -time : String
-        -note : String
-        -paymentType : String
-        +create()
-        +update()
-        +delete()
-        +search()
-    }
-
-    class Receipt {
-        -receiptId : String
-        -imageUrl : String
-        -uploadedAt : Date
-        +upload()
-        +view()
-        +remove()
-    }
-
-    class Expense {
-        +logExpense()
-    }
-
-    class Income {
-        +logIncome()
-        +updateAccountBalance()
+        +type : Expense or Income
+        +amount : decimal
+        +date : date
+        +time : string
+        +note : string
+        +tags : array
+        +receipt_path : string
+        +is_recurring : bool
+        +balanceEffect() float
+        +categoryName() string
     }
 
     class RecurringTransaction {
-        -recurringId : String
-        -amount : Double
-        -frequency : String
-        -nextRunDate : Date
-        -isActive : Boolean
-        +schedule()
-        +edit()
-        +runScheduledJob()
+        +title : string
+        +type : string
+        +amount : decimal
+        +frequency : string
+        +next_due_date : date
+        +status : string
+        +monthlyEquivalent() float
     }
 
-    User <|-- StandardUser
-    User <|-- SystemAdmin
-    User "1" -- "1" PrivacySettings : sets
-    User "1" -- "0..*" Goal : sets
-    Goal "1" *-- "0..*" Contribution
-    User "1" -- "0..*" Debt : records
-    User "1" -- "0..*" SplitBill : creates
-    SplitBill "1" *-- "1..*" Participant
+    class RecurringExecution {
+        +amount : decimal
+        +status : string
+        +message : string
+    }
+
+    class Budget {
+        +monthly_limit : decimal
+        +month : int
+        +year : int
+        +notes : string
+    }
+
+    class Goal {
+        +name : string
+        +category : string
+        +target_amount : decimal
+        +current_amount : decimal
+        +target_date : date
+        +status : string
+        +percentage() float
+        +remaining() float
+        +isCompleted() bool
+        +refreshStatus() void
+    }
+
+    class GoalContribution {
+        +amount : decimal
+        +date : date
+        +note : string
+    }
+
+    class Debt {
+        +type : Lent or Borrowed
+        +person_name : string
+        +amount : decimal
+        +paid_amount : decimal
+        +due_date : date
+        +status : string
+        +remaining() float
+        +isOverdue() bool
+        +refreshStatus() void
+    }
+
+    class DebtPayment {
+        +amount : decimal
+        +date : date
+        +note : string
+    }
+
+    class SplitBill {
+        +title : string
+        +total_amount : decimal
+        +split_method : string
+        +paid_by : string
+        +status : string
+        +paidByMe() bool
+    }
+
+    class SplitParticipant {
+        +name : string
+        +is_owner : bool
+        +share_amount : decimal
+        +paid_amount : decimal
+        +status : string
+        +pending() float
+    }
+
+    class Reminder {
+        +title : string
+        +amount : decimal
+        +due_date : date
+        +repeat : string
+        +is_active : bool
+    }
+
+    class AppNotification {
+        +type : string
+        +title : string
+        +message : string
+        +is_read : bool
+        +email_status : string
+    }
+
+    class AuditLog {
+        +action : string
+        +entity_type : string
+        +description : string
+        +changed_fields : array
+    }
+
     User "1" -- "0..*" Account
-    User "1" -- "0..*" Report : generates
-    User "1" -- "0..*" Reminder : receives
-    User "1" -- "0..*" AuditLog : generates
-    User "1" -- "0..*" Budget : sets
-    User "1" -- "0..*" Category : defines
-    Account "1" -- "0..*" Transaction : records
-    Report "1" o-- "0..*" Transaction : summarizes
-    Transaction "0..*" -- "1" Category : classified under
-    Category "1" *-- "0..*" Subcategory
-    Category "1" -- "0..*" Budget : limits
-    Budget "1" *-- "0..2" BudgetAlert
-    Transaction "1" *-- "0..*" Receipt
-    Transaction <|-- Expense
-    Transaction <|-- Income
-    Transaction <|-- RecurringTransaction
-    RecurringTransaction "1" -- "0..*" Transaction : generates
+    User "0..1" -- "0..*" Category
+    User "1" -- "0..*" Transaction
+    User "1" -- "0..*" RecurringTransaction
+    User "1" -- "0..*" Budget
+    User "1" -- "0..*" Goal
+    User "1" -- "0..*" Debt
+    User "1" -- "0..*" SplitBill
+    User "1" -- "0..*" Reminder
+    User "1" -- "0..*" AppNotification
+    User "1" -- "0..*" AuditLog
+
+    Account "1" -- "0..*" Transaction
+    Account "1" -- "0..*" RecurringTransaction
+    Category "0..1" -- "0..*" Category
+    Category "0..1" -- "0..*" Transaction
+    Category "1" -- "0..*" Budget
+    Category "0..1" -- "0..*" RecurringTransaction
+    RecurringTransaction "1" -- "0..*" RecurringExecution
+    RecurringExecution "0..1" -- "0..1" Transaction
+    Goal "1" -- "0..*" GoalContribution
+    Debt "1" -- "0..*" DebtPayment
+    SplitBill "1" -- "2..*" SplitParticipant
+    Reminder "0..1" -- "0..*" AppNotification
 ```
+
+*Goal contributions, debts, debt payments and split bills may also refer to an Account (0..1).*
